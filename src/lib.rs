@@ -7,6 +7,7 @@
 
 pub mod allocator;
 pub mod graphics;
+pub mod init;
 pub mod qemu;
 pub mod results;
 pub mod serial;
@@ -17,7 +18,10 @@ pub mod x86;
 pub mod test_runner;
 
 #[cfg(test)]
+use uefi::{EfiHandle, EfiSystemTable};
+#[cfg(test)]
 #[no_mangle]
-pub fn efi_main() {
+pub fn efi_main(image_handle: EfiHandle, efi_system_table: &EfiSystemTable) {
+    init::init_basic_runtime(image_handle, efi_system_table);
     run_unit_tests()
 }
