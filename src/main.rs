@@ -5,7 +5,9 @@
 use core::{fmt::Write, panic::PanicInfo};
 
 use wasabi::{
+    error,
     graphics::{draw_test_pattern, fill_rect, Bitmap},
+    info,
     init::init_basic_runtime,
     println,
     qemu::{exit_qemu, QemuExitCode},
@@ -18,7 +20,7 @@ use wasabi::{
 fn efi_main(image_handle: EfiHandle, efi_system_table: &EfiSystemTable) {
     let mut sp = unsafe { SerialPort::new_for_com1() };
     sp.init();
-    println!("Booting OS...");
+    info!("Booting OS...");
     println!("image_handle: {:#018X}", image_handle);
     println!("efi_systemtable: {:#p}", efi_system_table);
 
@@ -50,13 +52,13 @@ fn efi_main(image_handle: EfiHandle, efi_system_table: &EfiSystemTable) {
     .unwrap();
 
     writeln!(w, "Hello, Non-UEFI world!").unwrap();
-
     loop {
         halt()
     }
 }
 
 #[panic_handler]
-fn panic(_info: &PanicInfo) -> ! {
+fn panic(info: &PanicInfo) -> ! {
+    error!("PANIC: {info}");
     exit_qemu(QemuExitCode::Fail);
 }
