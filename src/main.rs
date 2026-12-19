@@ -9,6 +9,7 @@ use wasabi::{
     graphics::{draw_test_pattern, fill_rect, Bitmap},
     info,
     init::init_basic_runtime,
+    print::hexdump,
     println,
     qemu::{exit_qemu, QemuExitCode},
     serial::SerialPort,
@@ -22,7 +23,7 @@ fn efi_main(image_handle: EfiHandle, efi_system_table: &EfiSystemTable) {
     sp.init();
     info!("Booting OS...");
     println!("image_handle: {:#018X}", image_handle);
-    println!("efi_systemtable: {:#p}", efi_system_table);
+    hexdump(efi_system_table);
 
     let mut vram = init_vram(efi_system_table).expect("failed to init vram");
 
